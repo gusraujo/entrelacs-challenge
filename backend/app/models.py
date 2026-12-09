@@ -19,16 +19,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
-
-
-class Role(enum.StrEnum):
-    employee = "employee"
-    hr = "hr"
-
-
-class CheckinStatus(enum.StrEnum):
-    draft = "draft"
-    submitted = "submitted"
+from app.domain.checkins import CheckinStatus
+from app.domain.roles import Role
 
 
 def _text_enum(enum_class: type[enum.Enum], name: str) -> Enum:

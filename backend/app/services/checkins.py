@@ -4,9 +4,9 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.errors import AlreadySubmitted, NotFound
+from app.domain.errors import AlreadySubmitted, NotFound
 from app.models import Checkin, CheckinStatus, User
-from app.scoring import checkin_score
+from app.domain.checkins import Answers
 
 
 def find_own_checkin(db: Session, employee: User, checkin_id: int) -> Checkin:
@@ -23,8 +23,8 @@ def list_own_checkins(db: Session, employee: User) -> tuple[Checkin | None, list
         .where(Checkin.user_id == employee.id)
         .order_by(Checkin.submitted_at.desc().nulls_first(), Checkin.id.desc())
     ).all()
-    draft = next((c for c in checkins if c.status == CheckinStatus.draft), None)
-    submitted = [c for c in checkins if c.status == CheckinStatus.submitted]
+    draft = next((c for c in checkins if c.status == CheckinStatus.DRAFT), None)
+    submitted = [c for c in checkins if c.status == CheckinStatus.SUBMITTED]
     return draft, submitted
 
 
@@ -35,12 +35,12 @@ def start_checkin(db: Session, employee: User) -> tuple[Checkin, bool]:
     """
     created_id = db.scalar(
         insert(Checkin)
-        .values(user_id=employee.id, status=CheckinStatus.draft)
+        .values(user_id=employee.id, status=CheckinStatus.DRAFT)
         .on_conflict_do_nothing(index_elements=["user_id"], index_where=text("status = 'draft'"))
         .returning(Checkin.id)
     )
     db.commit()
-    draft = db.scalar(select(Checkin).where(Checkin.user_id == employee.id, Checkin.status == CheckinStatus.draft))
+    draft = db.scalar(select(Checkin).where(Checkin.user_id == employee.id, Checkin.status == CheckinStatus.DRAFT))
     assert draft is not None
     return draft, created_id is not None
 
@@ -61,8 +61,8 @@ def submit_checkin(
         connected=connected,
         supported=supported,
         workload=workload,
-        score=checkin_score(connected, supported, workload),
-        status=CheckinStatus.submitted,
+        score=Answers(connected, supported, workload).score(),
+        status=CheckinStatus.SUBMITTED,
         submitted_at=func.now(),
     )
 
@@ -71,7 +71,7 @@ def _update_own_draft(db: Session, employee: User, checkin_id: int, **values) ->
     # The status check is part of the UPDATE itself, so two simultaneous submits cannot both succeed.
     checkin = db.scalar(
         update(Checkin)
-        .where(Checkin.id == checkin_id, Checkin.user_id == employee.id, Checkin.status == CheckinStatus.draft)
+        .where(Checkin.id == checkin_id, Checkin.user_id == employee.id, Checkin.status == CheckinStatus.DRAFT)
         .values(**values, updated_at=func.now())
         .returning(Checkin)
     )

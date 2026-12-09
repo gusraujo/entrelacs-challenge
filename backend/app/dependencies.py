@@ -39,5 +39,5 @@ def _require(role: Role):
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
-CurrentEmployee = Annotated[User, Depends(_require(Role.employee))]
-CurrentHrUser = Annotated[User, Depends(_require(Role.hr))]
+CurrentEmployee = Annotated[User, Depends(_require(Role.EMPLOYEE))]
+CurrentHrUser = Annotated[User, Depends(_require(Role.HR))]

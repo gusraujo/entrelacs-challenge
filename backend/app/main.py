@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
-from app.errors import AlreadySubmitted, NotFound
+from app.domain.errors import AlreadySubmitted, NotFound
 from app.routers import auth, checkins, hr
 
 app = FastAPI(title="Wellbeing Portal API")

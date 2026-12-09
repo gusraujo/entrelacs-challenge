@@ -14,7 +14,7 @@ from app.config import get_settings
 from app.database import SessionFactory, engine
 from app.main import app
 from app.models import Checkin, CheckinStatus, Organization, Role, Team, User
-from app.scoring import checkin_score
+from app.domain.checkins import Answers
 from app.security import hash_password
 from app.seed import DEMO_PASSWORD, seed
 
@@ -87,21 +87,21 @@ class ScenarioBuilder:
         return self._save(Team(organization_id=organization.id, name=name))
 
     def employee(self, organization: Organization, team: Team) -> User:
-        return self._person(organization, team, Role.employee)
+        return self._person(organization, team, Role.EMPLOYEE)
 
     def hr_user(self, organization: Organization) -> User:
-        return self._person(organization, None, Role.hr)
+        return self._person(organization, None, Role.HR)
 
     def submitted_checkin(self, employee: User, at: datetime, answers: tuple[int, int, int]) -> Checkin:
         connected, supported, workload = answers
         return self._save(
             Checkin(
                 user_id=employee.id,
-                status=CheckinStatus.submitted,
+                status=CheckinStatus.SUBMITTED,
                 connected=connected,
                 supported=supported,
                 workload=workload,
-                score=checkin_score(connected, supported, workload),
+                score=Answers(connected, supported, workload).score(),
                 created_at=at,
                 updated_at=at,
                 submitted_at=at,
@@ -113,7 +113,7 @@ class ScenarioBuilder:
         return self._save(
             Checkin(
                 user_id=employee.id,
-                status=CheckinStatus.draft,
+                status=CheckinStatus.DRAFT,
                 connected=connected,
                 supported=supported,
                 workload=workload,

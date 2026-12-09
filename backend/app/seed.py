@@ -21,28 +21,28 @@ from sqlalchemy.orm import Session
 
 from app.database import SessionFactory
 from app.models import Checkin, CheckinStatus, Organization, Role, Team, User
-from app.scoring import checkin_score
+from app.domain.checkins import Answers
 from app.security import hash_password
 
 # Local demonstration credential shared by every seeded account. Not used anywhere else.
 DEMO_PASSWORD = "wellbeing-demo"
 
-Answers = tuple[int | None, int | None, int | None]
+RawAnswers = tuple[int | None, int | None, int | None]
 
 
 @dataclass(frozen=True)
 class Entry:
     kind: CheckinStatus
     at: datetime
-    answers: Answers
+    answers: RawAnswers
 
 
 def submitted(month: int, day: int, answers: tuple[int, int, int]) -> Entry:
-    return Entry(CheckinStatus.submitted, datetime(2026, month, day, 10, tzinfo=UTC), answers)
+    return Entry(CheckinStatus.SUBMITTED, datetime(2026, month, day, 10, tzinfo=UTC), answers)
 
 
-def draft(month: int, day: int, answers: Answers) -> Entry:
-    return Entry(CheckinStatus.draft, datetime(2026, month, day, 10, tzinfo=UTC), answers)
+def draft(month: int, day: int, answers: RawAnswers) -> Entry:
+    return Entry(CheckinStatus.DRAFT, datetime(2026, month, day, 10, tzinfo=UTC), answers)
 
 
 ORGANIZATIONS: dict[str, dict] = {
@@ -115,7 +115,7 @@ def seed(db: Session) -> None:
                 email=f"hr@{spec['domain']}",
                 full_name=spec["hr"],
                 password_hash=password_hash,
-                role=Role.hr,
+                role=Role.HR,
                 organization_id=organization.id,
             )
         )
@@ -130,7 +130,7 @@ def seed(db: Session) -> None:
                     email=email_for(full_name, spec["domain"]),
                     full_name=full_name,
                     password_hash=password_hash,
-                    role=Role.employee,
+                    role=Role.EMPLOYEE,
                     organization_id=organization.id,
                     team_id=team.id,
                 )
@@ -139,7 +139,7 @@ def seed(db: Session) -> None:
 
                 for entry in entries:
                     connected, supported, workload = entry.answers
-                    is_submitted = entry.kind == CheckinStatus.submitted
+                    is_submitted = entry.kind == CheckinStatus.SUBMITTED
                     db.add(
                         Checkin(
                             user_id=user.id,
@@ -147,7 +147,7 @@ def seed(db: Session) -> None:
                             connected=connected,
                             supported=supported,
                             workload=workload,
-                            score=checkin_score(connected, supported, workload) if is_submitted else None,  # type: ignore[arg-type]
+                            score=Answers(connected, supported, workload).score() if is_submitted else None,  # type: ignore[arg-type]
                             created_at=entry.at,
                             updated_at=entry.at,
                             submitted_at=entry.at if is_submitted else None,

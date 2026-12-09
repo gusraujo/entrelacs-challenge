@@ -7,6 +7,7 @@ from app.config import get_settings
 from app.dependencies import CurrentHrUser, DatabaseSession
 from app.models import Organization, Team
 from app.schemas import TeamResponse, WellbeingOverview
+from app.domain.hr_report import MINIMUM_RESPONDENTS, ReportingMonth
 from app.services import hr_report
 
 router = APIRouter(prefix="/api/hr", tags=["hr"])
@@ -27,7 +28,7 @@ def wellbeing_overview(
     """Always scoped to the HR user's own organization; there is no parameter to choose another one."""
     organization_id = hr_user.organization_id
     team = hr_report.find_team_in_organization(db, organization_id, team_id) if team_id else None
-    month = hr_report.ReportingMonth.parse(get_settings().reporting_month)
+    month = ReportingMonth.parse(get_settings().reporting_month)
     summary = hr_report.summarize(db, organization_id, team.id if team else None, month)
 
     return WellbeingOverview(
@@ -39,5 +40,5 @@ def wellbeing_overview(
         participation_percent=summary.participation_percent,
         average_score=summary.average_score,
         average_withheld=summary.average_withheld,
-        minimum_respondents=hr_report.MINIMUM_RESPONDENTS,
+        minimum_respondents=MINIMUM_RESPONDENTS,
     )
