@@ -2,12 +2,12 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from app.domain.errors import AlreadySubmitted, InvalidCredentials, NotFound
-from app.routers import auth, checkins, hr
+from app.controllers import auth_controller, checkin_controller, hr_controller
 
 app = FastAPI(title="Wellbeing Portal API")
-app.include_router(auth.router)
-app.include_router(checkins.router)
-app.include_router(hr.router)
+app.include_router(auth_controller.router)
+app.include_router(checkin_controller.router)
+app.include_router(hr_controller.router)
 
 # Domain errors become HTTP answers here, in one place.
 _STATUS_FOR_ERROR = {

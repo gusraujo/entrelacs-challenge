@@ -4,7 +4,7 @@ from fastapi import APIRouter, Query
 
 from app.dependencies import CurrentHrUser, HrReportServiceDep
 from app.domain.hr_report import MINIMUM_RESPONDENTS
-from app.schemas import TeamResponse, WellbeingOverview
+from app.schemas.hr import TeamResponse, WellbeingOverview
 
 router = APIRouter(prefix="/api/hr", tags=["hr"])
 

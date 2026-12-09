@@ -2,7 +2,7 @@ from fastapi import APIRouter, Response, status
 
 from app.dependencies import CheckinServiceDep, CurrentEmployee
 from app.domain.checkins import Answers
-from app.schemas import CheckinResponse, DraftAnswers, FinalAnswers, MyCheckins
+from app.schemas.checkins import CheckinResponse, DraftAnswers, FinalAnswers, MyCheckins
 
 router = APIRouter(prefix="/api/checkins", tags=["checkins"])
 

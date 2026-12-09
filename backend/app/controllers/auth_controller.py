@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.dependencies import AuthServiceDep, CurrentUser
-from app.schemas import AccessToken, Profile, SignInRequest
+from app.schemas.auth import AccessToken, Profile, SignInRequest
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 

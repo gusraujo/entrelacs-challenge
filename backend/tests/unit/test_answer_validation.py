@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.schemas import DraftAnswers, FinalAnswers
+from app.schemas.checkins import DraftAnswers, FinalAnswers
 
 
 def test_final_answers_accept_whole_numbers_from_0_to_10():
