@@ -1,8 +1,16 @@
-from typing import Literal
+from datetime import datetime
+from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictInt, StrictStr
 
-from app.models import Role
+from app.models import CheckinStatus, Role
+
+# StrictInt refuses "7", 7.5 and true: only whole JSON numbers from 0 to 10 are answers.
+Answer = Annotated[StrictInt, Field(ge=0, le=10)]
+
+# Decimals are kept exact internally and sent to the browser as plain numbers like 71.3.
+OneDecimalNumber = Annotated[Decimal, PlainSerializer(float, return_type=float)]
 
 
 class SignInRequest(BaseModel):
@@ -21,3 +29,38 @@ class Profile(BaseModel):
     role: Role
     organization_name: str
     team_name: str | None
+
+
+class DraftAnswers(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    connected: Answer | None = None
+    supported: Answer | None = None
+    workload: Answer | None = None
+
+
+class FinalAnswers(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    connected: Answer
+    supported: Answer
+    workload: Answer
+
+
+class CheckinResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: CheckinStatus
+    connected: int | None
+    supported: int | None
+    workload: int | None
+    score: OneDecimalNumber | None
+    updated_at: datetime
+    submitted_at: datetime | None
+
+
+class MyCheckins(BaseModel):
+    draft: CheckinResponse | None
+    submitted: list[CheckinResponse]
+
