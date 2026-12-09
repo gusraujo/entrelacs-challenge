@@ -1,53 +1,68 @@
 # Wellbeing Portal
 
-Employees answer a short wellbeing check-in. HR sees the combined results for their organization.
-All data is fictional.
+Entrelacs full-stack exercise. Employees answer a wellbeing check-in; HR sees aggregated results for their own organization.
 
-## Setup
+React + TypeScript · FastAPI · PostgreSQL · Docker Compose. All data is synthetic.
 
-You only need [Docker](https://www.docker.com/products/docker-desktop/).
+Decisions, trade-offs, privacy limitations, time spent and AI usage are in the [pull request](https://github.com/gusraujo/entrelacs-challenge/pull/1).
+
+## Run
+
+Needs only [Docker](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 docker compose up -d --build
 ```
 
-Open **http://localhost:8080**.
+- App: http://localhost:8080
+- API docs: http://localhost:8000/docs
 
-The first start creates the database and loads the demo data. It takes about a minute.
+The first start runs the migrations and loads the seed data. It takes about a minute.
+To delete everything and start again: `docker compose down -v`.
 
-## Using the app
+## Demo accounts
 
-Every demo account uses the password **`wellbeing-demo`** (local demo only).
+Password for every account: **`wellbeing-demo`**. It is a local demonstration credential only.
 
-**As an employee**, sign in with `marta@lumen.example`:
+| Email | Role | What it shows |
+| --- | --- | --- |
+| `marta@lumen.example` | Employee | No check-ins yet: the full flow from the start |
+| `lucas@lumen.example` | Employee | A saved draft to resume |
+| `ana@lumen.example` | Employee | Three submitted check-ins with answers and score |
+| `hr@lumen.example` | HR, Lumen Works | Dashboard with every case in the table below |
+| `hr@harbor.example` | HR, Harbor & Pine | The second organization |
 
-1. Click **Start a check-in**.
-2. Answer the three questions from 0 to 10. Click **Save progress** to finish later.
-3. Click **Submit check-in** to see your score. A submitted check-in can't be changed.
+Every seeded person and check-in is listed in [`backend/app/seed.py`](backend/app/seed.py).
 
-**As HR**, sign in with `hr@lumen.example`:
+## HR dashboard
 
-1. See the average score, respondents and participation for November 2026.
-2. Pick a team in the **Team** list.
-3. Teams with fewer than 5 responses show "Insufficient responses" instead of an average.
+The reporting month is fixed: **November 2026** (`REPORTING_MONTH` in `docker-compose.yml`).
 
-Other accounts:
+Expected values with the seed data:
 
-| Email | Who |
-| --- | --- |
-| `hr@harbor.example` | HR at the second organization |
-| `ana@lumen.example` | Employee with past check-ins |
-| `lucas@lumen.example` | Employee with an unfinished check-in |
+| Scope | Eligible | Respondents | Participation | Average |
+| --- | --- | --- | --- | --- |
+| **Lumen Works** | 14 | 8 | 57.1% | 71.3 |
+| Engineering | 7 | 6 | 85.7% | 73.3 |
+| Design | 4 | 2 | 50.0% | Insufficient responses |
+| Operations | 3 | 0 | 0.0% | Insufficient responses |
+| Research | 0 | 0 | No eligible employees | Insufficient responses |
+| **Harbor & Pine** | 8 | 6 | 75.0% | 67.2 |
+| Sales | 5 | 5 | 100.0% | 70.7 |
+| Support | 3 | 1 | 33.3% | Insufficient responses |
 
-New check-ins land in the current month, so they don't change the November dashboard.
+The seed includes drafts, repeat check-ins and submissions in October and December, so each rule changes a number above.
+A check-in submitted today lands in the current month and does not change this table.
 
 ## Tests
+
+Backend, 89 tests (51 unit, 38 integration against a real PostgreSQL):
 
 ```bash
 docker compose run --rm tests
 ```
 
-Browser test (needs [Node.js](https://nodejs.org/) and the app running):
+Browser journey on desktop and mobile (needs [Node.js](https://nodejs.org/) and the app running):
 
 ```bash
 cd frontend
@@ -56,12 +71,14 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-## Stop or reset
-
-```bash
-docker compose down        # stop
-docker compose down -v     # stop and delete all data
-```
+| Requirement | Where it is tested |
+| --- | --- |
+| Access between users, roles and organizations | `backend/tests/integration/test_access_control.py` |
+| Scoring and server-side validation | `backend/tests/unit/test_checkin_score.py`, `test_answer_validation.py` |
+| Aggregation and the latest-submission rule | `backend/tests/integration/test_hr_report.py` |
+| No average under five respondents | `backend/tests/integration/test_hr_report.py`, `backend/tests/unit/test_hr_report_rules.py` |
+| Save, resume, submit, no edit after submit | `backend/tests/integration/test_checkins.py` |
+| One critical user journey | `frontend/e2e/employee-checkin.spec.ts` |
 
 ## Code structure
 
@@ -73,6 +90,8 @@ backend/app/
   domain/         business rules (score, rounding, privacy threshold)
   models/         database tables
   schemas/        API request and response formats
+  seed.py         demo data
+backend/alembic/  database migrations
 frontend/src/
   pages/          screens
   components/     reusable pieces
