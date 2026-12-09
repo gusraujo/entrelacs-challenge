@@ -1,21 +1,31 @@
-import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "./auth";
+import { Alert, Layout, Loading } from "./components/ui";
+import { LoginPage } from "./pages/LoginPage";
 
 export function App() {
-  const health = useQuery({
-    queryKey: ["health"],
-    queryFn: async () => {
-      const res = await fetch("/api/health");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return (await res.json()) as { status: string };
-    },
-  });
+  const { token, me, isLoading, error, signOut } = useAuth();
+
+  if (!token) return <LoginPage />;
+  if (isLoading) {
+    return (
+      <Layout>
+        <Loading />
+      </Layout>
+    );
+  }
+  if (error || !me) {
+    return (
+      <Layout>
+        <Alert action={<button type="button" className="btn-secondary" onClick={signOut}>Sign in again</button>}>
+          We couldn't load your account. {error?.message}
+        </Alert>
+      </Layout>
+    );
+  }
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <h1 className="text-2xl font-semibold">Wellbeing Portal</h1>
-      <p className="mt-2 text-slate-600">
-        API: {health.isPending ? "checking…" : health.isError ? "unreachable" : health.data.status}
-      </p>
-    </main>
+    <Layout>
+      <h1 className="text-2xl font-semibold">Hello, {me.full_name.split(" ")[0]}</h1>
+    </Layout>
   );
 }
