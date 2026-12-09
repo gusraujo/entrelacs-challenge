@@ -5,7 +5,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.database import open_session
-from app.models import Role, User
+from app.domain.roles import Role
+from app.models import User
 from app.security import user_id_from_token
 
 DatabaseSession = Annotated[Session, Depends(open_session)]

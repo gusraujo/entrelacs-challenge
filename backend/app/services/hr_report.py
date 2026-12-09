@@ -5,7 +5,9 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from app.domain.errors import NotFound
-from app.models import Checkin, CheckinStatus, Role, Team, User
+from app.domain.checkins import CheckinStatus
+from app.domain.roles import Role
+from app.models import Checkin, Team, User
 from app.domain.hr_report import ReportingMonth, WellbeingSummary
 
 def find_team_in_organization(db: Session, organization_id: int, team_id: int) -> Team:

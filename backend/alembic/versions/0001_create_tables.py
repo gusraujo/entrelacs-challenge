@@ -2,7 +2,7 @@
 
 Revision ID: 0001
 Revises: 
-Create Date: 2026-12-09 18:41:09.475776
+Create Date: 2026-12-09 20:18:08.428260
 """
 from alembic import op
 import sqlalchemy as sa
@@ -36,10 +36,11 @@ def upgrade() -> None:
     sa.Column('email', sa.String(length=254), nullable=False),
     sa.Column('full_name', sa.String(length=120), nullable=False),
     sa.Column('password_hash', sa.String(length=100), nullable=False),
-    sa.Column('role', sa.Enum('employee', 'hr', name='user_role', native_enum=False, create_constraint=True, length=16), nullable=False),
+    sa.Column('role', sa.String(length=16), nullable=False),
     sa.Column('organization_id', sa.Integer(), nullable=False),
     sa.Column('team_id', sa.Integer(), nullable=True),
     sa.CheckConstraint("(role = 'hr' AND team_id IS NULL) OR (role = 'employee' AND team_id IS NOT NULL)", name='ck_users_only_employees_have_a_team'),
+    sa.CheckConstraint("role IN ('employee', 'hr')", name='ck_users_role_is_known'),
     sa.ForeignKeyConstraint(['organization_id'], ['organizations.id'], ),
     sa.ForeignKeyConstraint(['team_id', 'organization_id'], ['teams.id', 'teams.organization_id'], name='fk_users_team_in_same_organization'),
     sa.PrimaryKeyConstraint('id'),
@@ -50,7 +51,7 @@ def upgrade() -> None:
     op.create_table('checkins',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('user_id', sa.Integer(), nullable=False),
-    sa.Column('status', sa.Enum('draft', 'submitted', name='checkin_status', native_enum=False, create_constraint=True, length=16), nullable=False),
+    sa.Column('status', sa.String(length=16), nullable=False),
     sa.Column('connected', sa.SmallInteger(), nullable=True),
     sa.Column('supported', sa.SmallInteger(), nullable=True),
     sa.Column('workload', sa.SmallInteger(), nullable=True),
@@ -59,6 +60,7 @@ def upgrade() -> None:
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('submitted_at', sa.DateTime(timezone=True), nullable=True),
     sa.CheckConstraint("(status = 'draft' AND score IS NULL AND submitted_at IS NULL) OR (status = 'submitted' AND connected IS NOT NULL AND supported IS NOT NULL AND workload IS NOT NULL AND score IS NOT NULL AND submitted_at IS NOT NULL)", name='ck_checkins_submitted_ones_are_complete'),
+    sa.CheckConstraint("status IN ('draft', 'submitted')", name='ck_checkins_status_is_known'),
     sa.CheckConstraint('connected BETWEEN 0 AND 10', name='ck_checkins_connected_0_to_10'),
     sa.CheckConstraint('supported BETWEEN 0 AND 10', name='ck_checkins_supported_0_to_10'),
     sa.CheckConstraint('workload BETWEEN 0 AND 10', name='ck_checkins_workload_0_to_10'),

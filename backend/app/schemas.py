@@ -4,7 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictInt, StrictStr
 
-from app.models import CheckinStatus, Role
+from app.domain.checkins import CheckinStatus
+from app.domain.roles import Role
 
 # StrictInt refuses "7", 7.5 and true: only whole JSON numbers from 0 to 10 are answers.
 Answer = Annotated[StrictInt, Field(ge=0, le=10)]

@@ -20,7 +20,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.database import SessionFactory
-from app.models import Checkin, CheckinStatus, Organization, Role, Team, User
+from app.domain.checkins import CheckinStatus
+from app.domain.roles import Role
+from app.models import Checkin, Organization, Team, User
 from app.domain.checkins import Answers
 from app.security import hash_password
 

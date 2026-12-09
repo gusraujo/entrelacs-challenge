@@ -5,7 +5,8 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.domain.errors import AlreadySubmitted, NotFound
-from app.models import Checkin, CheckinStatus, User
+from app.domain.checkins import CheckinStatus
+from app.models import Checkin, User
 from app.domain.checkins import Answers
 
 
