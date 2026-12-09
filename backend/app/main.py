@@ -2,11 +2,12 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from app.errors import AlreadySubmitted, NotFound
-from app.routers import auth, checkins
+from app.routers import auth, checkins, hr
 
 app = FastAPI(title="Wellbeing Portal API")
 app.include_router(auth.router)
 app.include_router(checkins.router)
+app.include_router(hr.router)
 
 
 @app.exception_handler(NotFound)
