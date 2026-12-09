@@ -1,6 +1,10 @@
+import { Navigate, Route, Routes } from "react-router";
+
 import { useAuth } from "./auth";
 import { Alert, Layout, Loading } from "./components/ui";
+import { EmployeePage } from "./pages/EmployeePage";
 import { LoginPage } from "./pages/LoginPage";
+import { ResultPage } from "./pages/ResultPage";
 
 export function App() {
   const { token, me, isLoading, error, signOut } = useAuth();
@@ -25,7 +29,17 @@ export function App() {
 
   return (
     <Layout>
-      <h1 className="text-2xl font-semibold">Hello, {me.full_name.split(" ")[0]}</h1>
+      <Routes>
+        {me.role === "employee" ? (
+          <>
+            <Route path="/" element={<EmployeePage />} />
+            <Route path="/checkins/:id" element={<ResultPage />} />
+          </>
+        ) : (
+          <Route path="/" element={<p className="text-slate-600">The HR dashboard is coming next.</p>} />
+        )}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </Layout>
   );
 }
