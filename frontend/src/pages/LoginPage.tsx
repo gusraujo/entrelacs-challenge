@@ -26,7 +26,8 @@ export function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
-      <h1 className="mb-6 text-2xl font-semibold text-teal-900">Wellbeing Portal</h1>
+      <img src="/entrelacs-logo.png" alt="Entrelacs" className="mx-auto mb-4 h-20 w-20" />
+      <h1 className="mb-6 text-center text-2xl font-semibold text-teal-900">Wellbeing Portal</h1>
       <Card>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <h2 className="text-lg font-medium">Sign in</h2>
