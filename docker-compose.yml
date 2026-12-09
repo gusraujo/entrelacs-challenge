@@ -1,0 +1,46 @@
+# Local demonstration only. Every credential below is a throwaway value for this exercise.
+x-api-environment: &api-environment
+  JWT_SECRET: local-demo-only-secret-not-for-real-use
+  REPORTING_MONTH: "2026-11"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wellbeing
+      POSTGRES_PASSWORD: wellbeing
+      POSTGRES_DB: wellbeing
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wellbeing -d wellbeing"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./backend
+    environment:
+      <<: *api-environment
+      DATABASE_URL: postgresql+psycopg://wellbeing:wellbeing@db:5432/wellbeing
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  db-data:
