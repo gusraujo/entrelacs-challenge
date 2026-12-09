@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 
-import { api } from "../api";
-import { useAuth } from "../auth";
+import { api } from "../services/api";
+import { useAuth } from "../services/auth";
 import { CheckinForm } from "../components/CheckinForm";
 import { Alert, Card, Loading, formatDate } from "../components/ui";
 

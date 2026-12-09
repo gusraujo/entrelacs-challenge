@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { api, tokenStore } from "./api";
-import type { Me } from "./types";
+import type { Me } from "../domain/types";
 
 type AuthState = {
   token: string | null;

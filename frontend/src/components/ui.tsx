@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useAuth } from "../auth";
+import { useAuth } from "../services/auth";
 
 export function Layout({ children }: { children: ReactNode }) {
   const { me, signOut } = useAuth();

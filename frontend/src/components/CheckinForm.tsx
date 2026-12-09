@@ -2,9 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 
-import { ApiError, api, type Answers, type CompleteAnswers } from "../api";
-import { QUESTIONS } from "../questions";
-import type { Checkin } from "../types";
+import type { Answers, Checkin, CompleteAnswers } from "../domain/types";
+import { QUESTIONS } from "../domain/questions";
+import { ApiError, api } from "../services/api";
 import { Alert, formatDate } from "./ui";
 
 const SCALE = Array.from({ length: 11 }, (_, n) => n);

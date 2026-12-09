@@ -2,9 +2,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
-import { ApiError, api } from "../api";
+import { ApiError, api } from "../services/api";
 import { Alert, Card, Loading } from "../components/ui";
-import type { Overview } from "../types";
+import type { Overview } from "../domain/types";
 
 function monthLabel(month: string) {
   const [year, m] = month.split("-").map(Number);

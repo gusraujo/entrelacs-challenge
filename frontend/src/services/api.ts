@@ -1,4 +1,4 @@
-import type { Checkin, CheckinList, Me, Overview, Team } from "./types";
+import type { Answers, Checkin, CheckinList, CompleteAnswers, Me, Overview, Team } from "../domain/types";
 
 const TOKEN_KEY = "wellbeing.token";
 
@@ -49,9 +49,6 @@ async function request<T>(path: string, init: { method?: string; body?: unknown 
   }
   return (await response.json()) as T;
 }
-
-export type Answers = { connected: number | null; supported: number | null; workload: number | null };
-export type CompleteAnswers = { [K in keyof Answers]: number };
 
 export const api = {
   login: (email: string, password: string) =>

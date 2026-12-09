@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 
-import { useAuth } from "./auth";
+import { useAuth } from "./services/auth";
 import { Alert, Layout, Loading } from "./components/ui";
 import { EmployeePage } from "./pages/EmployeePage";
 import { HrDashboard } from "./pages/HrDashboard";

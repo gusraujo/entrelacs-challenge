@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useParams } from "react-router";
 
-import { ApiError, api } from "../api";
+import { ApiError, api } from "../services/api";
 import { Alert, Card, Loading, formatDate } from "../components/ui";
-import { QUESTIONS } from "../questions";
+import { QUESTIONS } from "../domain/questions";
 
 export function ResultPage() {
   const id = Number(useParams().id);

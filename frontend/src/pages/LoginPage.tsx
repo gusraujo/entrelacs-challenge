@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 
-import { ApiError } from "../api";
-import { useAuth } from "../auth";
+import { ApiError } from "../services/api";
+import { useAuth } from "../services/auth";
 import { Alert, Card } from "../components/ui";
 
 export function LoginPage() {

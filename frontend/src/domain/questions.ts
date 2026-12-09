@@ -1,4 +1,4 @@
-import type { Answers } from "./api";
+import type { Answers } from "./types";
 
 export const QUESTIONS: { key: keyof Answers; text: string }[] = [
   { key: "connected", text: "How connected do you feel to the people around you?" },

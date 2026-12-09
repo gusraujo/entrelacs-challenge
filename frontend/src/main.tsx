@@ -3,9 +3,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 
-import { ApiError } from "./api";
+import { ApiError } from "./services/api";
 import { App } from "./App";
-import { AuthProvider } from "./auth";
+import { AuthProvider } from "./services/auth";
 import "./index.css";
 
 const queryClient = new QueryClient({

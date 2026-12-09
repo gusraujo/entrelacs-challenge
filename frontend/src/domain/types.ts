@@ -34,3 +34,7 @@ export type Overview = {
   average_withheld: boolean;
   minimum_respondents: number;
 };
+
+/** What the employee has answered so far; null means not answered yet. */
+export type Answers = { connected: number | null; supported: number | null; workload: number | null };
+export type CompleteAnswers = { [K in keyof Answers]: number };
